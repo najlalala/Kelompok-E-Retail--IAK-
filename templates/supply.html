@@ -1,0 +1,384 @@
+<!-- templates/supply.html -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Supply & Orders — SEHAT BUGAR</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root { --pri:#1e3c72; --pri2:#2a5298; --mut:#64748b; }
+    *{box-sizing:border-box} body{font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;background:#f5f7fb;margin:0}
+    .navbar{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;padding:16px 24px;display:flex;justify-content:space-between;align-items:center}
+    .brand{display:flex;gap:10px;align-items:center;font-weight:800;letter-spacing:.5px}
+    .container{max-width:1200px;margin:0 auto;padding:24px}
+    .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+    .tab{border:2px solid #e5e7eb;background:#fff;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700}
+    .tab.active{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;border-color:transparent}
+    .grid{display:grid;grid-template-columns:2fr 1fr;gap:24px}
+    .card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+    .card h2{margin:0;padding:16px 18px;border-bottom:1px solid #eef2f7}
+    .card .body{padding:18px}
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .input,.select{padding:10px 12px;border:2px solid #e5e7eb;border-radius:10px;font-size:14px}
+    .btn{border:none;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer}
+    .btn-pri{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff}
+    .btn-ghost{background:#eef2f7}
+    .products{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+    .p{border:1px solid #e5e7eb;border-radius:12px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:8px}
+    .p .name{font-weight:700}
+    .mut{color:var(--mut);font-size:13px}
+    .price{color:var(--pri2);font-weight:800}
+    .cart-item{display:flex;justify-content:space-between;align-items:center;border:1px solid #eef2f7;background:#f8fafc;padding:10px;border-radius:10px;margin-bottom:8px}
+    .qtybox{display:flex;align-items:center;gap:6px}
+    .qtybox input{width:64px;text-align:right}
+    .list{display:flex;flex-direction:column;gap:10px}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px;border-bottom:1px solid #eef2f7;text-align:left}
+    .pill{display:inline-block;padding:4px 8px;border-radius:999px;background:#eef2f7;font-weight:700;font-size:12px}
+    .note{background:#fffbe6;border:1px solid #fde68a;padding:10px;border-radius:10px;color:#92400e;margin-bottom:10px}
+    .ok{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46}
+    .err{background:#fee2e2;border:1px solid #fecaca;color:#7f1d1d}
+    .footerbar{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+    .right{text-align:right}
+    @media (max-width: 1000px){ .grid{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="brand">🏭 Supply & Orders</div>
+    <div><button class="btn btn-ghost" onclick="location.href='/'">⟵ Kembali</button></div>
+  </div>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab active" data-tab="tab-products">Produk</button>
+      <button class="tab" data-tab="tab-cart">Keranjang</button>
+      <button class="tab" data-tab="tab-drafts">Draft & Resi</button>
+    </div>
+
+    <!-- PRODUCTS -->
+    <section id="tab-products" class="grid">
+      <div class="card">
+        <h2>📦 Produk Supplier</h2>
+        <div class="body">
+          <div class="toolbar">
+            <select id="supplierSel" class="select">
+              <option value="s1">Supplier 1</option>
+              <option value="s2">Supplier 2</option>
+            </select>
+            <input id="searchBox" class="input" placeholder="Cari nama produk…">
+            <button class="btn btn-ghost" onclick="loadProducts()">Muat Ulang</button>
+          </div>
+          <div id="products" class="products"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🛒 Ringkasan Keranjang</h2>
+        <div class="body">
+          <div id="cartList" class="list"></div>
+          <div class="footerbar">
+            <div class="mut" id="cartCount">0 item</div>
+            <div class="right">
+              <div class="mut">Total</div>
+              <div style="font-size:22px;font-weight:800" id="cartTotal">Rp 0</div>
+            </div>
+          </div>
+          <hr style="margin:14px 0;border:none;border-top:1px solid #eef2f7">
+          <div class="note">
+            Untuk checkout ke supplier, pilih **ID Supplier** lalu klik Kirim Pesanan.
+          </div>
+          <div class="toolbar">
+            <input id="idSupplierInput" class="input" type="number" placeholder="ID Supplier (contoh: 2)">
+            <button class="btn btn-pri" onclick="checkout()">Kirim Pesanan</button>
+            <button class="btn" onclick="clearCart()">Bersihkan Keranjang</button>
+          </div>
+          <div id="checkoutMsg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CART (full) -->
+    <section id="tab-cart" class="card" style="display:none">
+      <h2>🧺 Keranjang</h2>
+      <div class="body">
+        <div id="cartFull" class="list"></div>
+        <div class="footerbar">
+          <div></div>
+          <div class="right">
+            <div class="mut">Total</div>
+            <div style="font-size:24px;font-weight:800" id="cartTotal2">Rp 0</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DRAFTS -->
+    <section id="tab-drafts" class="grid" style="display:none">
+      <div class="card">
+        <h2>📄 Draft dari Supplier</h2>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn btn-ghost" onclick="loadDrafts()">Muat Draft</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>ID Order</th>
+                <th>Supplier</th>
+                <th>Item</th>
+                <th>Total Qty</th>
+                <th>Total Order</th>
+                <th>Opsi Distributor</th>
+              </tr>
+            </thead>
+            <tbody id="draftRows">
+              <tr><td colspan="6" class="mut">Belum ada data.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🚚 Pilih Distributor & Resi</h2>
+        <div class="body">
+          <div class="toolbar">
+            <input id="draftIdChoose" class="input" placeholder="ID Order (draft)">
+            <input id="distIdChoose" class="input" placeholder="ID Distributor">
+            <button class="btn btn-pri" onclick="chooseDistributor()">Kirim Pilihan</button>
+          </div>
+          <div id="chooseMsg"></div>
+
+          <hr style="margin:14px 0;border:none;border-top:1px solid #eef2f7">
+
+          <div class="toolbar">
+            <input id="resiDraftId" class="input" placeholder="ID Order (untuk cek resi)">
+            <button class="btn btn-ghost" onclick="loadOneDraft()">Lihat Draft</button>
+          </div>
+          <div id="resiBox" class="note ok" style="display:none"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ======== CONFIG ENDPOINTS (ubah sesuai register blueprint di Flask) ========
+    // Contoh registrasi:
+    // app.register_blueprint(supplier_bp,  url_prefix="/api/supplier")
+    // app.register_blueprint(supplier2_bp, url_prefix="/api/supplier2")
+    // app.register_blueprint(cart_bp,      url_prefix="/api/cart")
+    // app.register_blueprint(orders_bp,    url_prefix="/api/orders")
+
+    const EP = {
+      supplier1List: "/api/supplier/products",
+      supplier2List: "/api/supplier2/products",
+      cartView: "/api/cart/",
+      cartAdd: "/api/cart/add",
+      cartUpdate: "/api/cart/update",
+      cartClear: "/api/cart/clear",
+      checkout: "/api/orders/checkout",
+      drafts: "/api/orders/drafts",
+      draftOne: id => `/api/orders/drafts/${id}`,
+      choose: (id) => `/api/orders/drafts/${id}/choose`,
+    };
+
+    // ======== HELPERS ========
+    const fmtRp = n => "Rp " + (Math.round(Number(n)||0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,".");
+    const el = (sel) => document.querySelector(sel);
+    const els = (sel) => Array.from(document.querySelectorAll(sel));
+    function notify(containerId, ok, msg) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      box.className = ok ? "note ok" : "note err";
+      box.style.display = "block";
+      box.innerHTML = msg;
+      setTimeout(()=>box.style.display="none", 5000);
+    }
+
+    // ======== TABS ========
+    els(".tab").forEach(b=>{
+      b.addEventListener("click", ()=>{
+        els(".tab").forEach(x=>x.classList.remove("active"));
+        b.classList.add("active");
+        ["tab-products","tab-cart","tab-drafts"].forEach(id => el("#"+id).style.display="none");
+        el("#"+b.dataset.tab).style.display="block";
+        // refresh ringan
+        if (b.dataset.tab==="tab-cart") refreshCart();
+        if (b.dataset.tab==="tab-drafts") loadDrafts();
+      });
+    });
+
+    // ======== PRODUCTS ========
+    async function loadProducts() {
+      const sup = el("#supplierSel").value;
+      const url = sup === "s1" ? EP.supplier1List : EP.supplier2List;
+      const q = (el("#searchBox").value||"").toLowerCase().trim();
+      el("#products").innerHTML = `<div class="mut">Memuat dari ${url}…</div>`;
+      try {
+        const r = await fetch(url);
+        const data = await r.json();
+        const items = Array.isArray(data) ? data : [];
+        const list = (q? items.filter(i => (i.nama_product||"").toLowerCase().includes(q)) : items);
+        if (!list.length) {
+          el("#products").innerHTML = `<div class="mut">Tidak ada produk.</div>`;
+          return;
+        }
+        el("#products").innerHTML = list.map(p => {
+          const id = p.id_product ?? p.id ?? "";
+          const harga = p.harga ?? p.price ?? 0;
+          const stok = p.stok ?? p.stock ?? 0;
+          const nm = p.nama_product ?? p.name ?? "";
+          return `
+            <div class="p">
+              <div class="name">${nm}</div>
+              <div class="mut">ID: <span class="pill">${id}</span></div>
+              <div class="price">${fmtRp(harga)}</div>
+              <div class="mut">Stok: ${stok}</div>
+              <div class="qtybox">
+                <small class="mut">Qty:</small>
+                <input id="qty-${id}" type="number" min="1" value="1" class="input" style="padding:6px 10px;height:34px">
+                <button class="btn btn-pri" onclick="addToCart('${id}','${encodeURIComponent(nm)}', ${harga}, ${stok})">+ Keranjang</button>
+              </div>
+            </div>`;
+        }).join("");
+      } catch (e) {
+        el("#products").innerHTML = `<div class="note err">Gagal memuat: ${e}</div>`;
+      }
+    }
+
+    async function addToCart(id, encName, harga, stok) {
+      const qty = Math.max(1, parseInt(el("#qty-"+id)?.value || "1", 10));
+      const body = { id_product: id, nama_product: decodeURIComponent(encName), harga, stok, qty };
+      const r = await fetch(EP.cartAdd, {method:"POST", headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+      if (r.ok) { notify("checkoutMsg", true, "Ditambahkan ke keranjang."); refreshCart(); }
+      else { notify("checkoutMsg", false, "Gagal menambah keranjang."); }
+    }
+
+    // ======== CART ========
+    async function refreshCart() {
+      const r = await fetch(EP.cartView);
+      const data = await r.json();
+      const items = data.items || [];
+      // ringkas
+      el("#cartList").innerHTML = items.length ? items.map(it=>{
+        return `<div class="cart-item">
+          <div>
+            <div style="font-weight:700">${it.nama_product||"-"}</div>
+            <div class="mut">ID ${it.id_product} • ${fmtRp(it.harga)}</div>
+          </div>
+          <div class="qtybox">
+            <input type="number" min="0" value="${it.qty}" oninput="updateQty('${it.id_product}', this.value)" class="input" style="padding:6px 10px;height:34px">
+          </div>
+        </div>`;
+      }).join("") : `<div class="mut">Keranjang kosong.</div>`;
+      el("#cartCount").textContent = `${items.reduce((a,b)=>a+b.qty,0)} item`;
+      el("#cartTotal").textContent = fmtRp(data.total||0);
+
+      // tampilan penuh
+      el("#cartFull").innerHTML = items.length ? items.map(it=>{
+        return `<div class="cart-item">
+          <div>
+            <div style="font-weight:700">${it.nama_product||"-"}</div>
+            <div class="mut">ID ${it.id_product} • ${fmtRp(it.harga)} • Stok ${it.stok}</div>
+          </div>
+          <div class="qtybox">
+            <button class="btn" onclick="updateQty('${it.id_product}', (parseInt(document.getElementById('qf-${it.id_product}').value||'1',10)-1))">-</button>
+            <input id="qf-${it.id_product}" type="number" min="0" value="${it.qty}" class="input" style="padding:6px 10px;height:34px"
+                   oninput="updateQty('${it.id_product}', this.value)">
+            <button class="btn" onclick="updateQty('${it.id_product}', (parseInt(document.getElementById('qf-${it.id_product}').value||'1',10)+1))">+</button>
+          </div>
+        </div>`;
+      }).join("") : `<div class="mut">Keranjang kosong.</div>`;
+      el("#cartTotal2").textContent = fmtRp(data.total||0);
+    }
+
+    async function updateQty(id, qty) {
+      const q = Math.max(0, parseInt(qty||"0",10));
+      await fetch(EP.cartUpdate, {method:"POST", headers:{'Content-Type':'application/json'}, body: JSON.stringify({id_product:id, qty:q})});
+      refreshCart();
+    }
+
+    async function clearCart() {
+      await fetch(EP.cartClear, {method:"POST"});
+      refreshCart();
+    }
+
+    // ======== CHECKOUT ========
+    async function checkout() {
+      const id_supplier = parseInt(el("#idSupplierInput").value||"0",10);
+      if (!id_supplier) {
+        notify("checkoutMsg", false, "Masukkan ID Supplier terlebih dahulu.");
+        return;
+      }
+      const body = { id_retail: 1, id_supplier };
+      const r = await fetch(EP.checkout, {method:"POST", headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+      const j = await r.json().catch(()=>({}));
+      if (r.ok) {
+        notify("checkoutMsg", true, "✅ Pesanan terkirim ke supplier.");
+        refreshCart();
+      } else {
+        notify("checkoutMsg", false, `Gagal checkout: ${j.error||r.status} — ${j.detail||j.body||""}`);
+      }
+    }
+
+    // ======== DRAFTS ========
+    async function loadDrafts() {
+      const r = await fetch(EP.drafts);
+      const list = await r.json().catch(()=>[]);
+      const rows = list && list.length ? list.map(d=>{
+        const opts = (d.distributor_options||[]).map(o=> `${o.id_distributor} · ${o.nama_distributor} · ${fmtRp(o.harga_pengiriman||0)} · ${o.estimasi||"-"}`).join("<br>") || "-";
+        return `<tr>
+          <td><span class="pill">${d.id_order ?? '-'}</span></td>
+          <td>${d.id_supplier ?? '-'}</td>
+          <td>${d.jumlah_item ?? '-'}</td>
+          <td>${d.total_kuantitas ?? '-'}</td>
+          <td>${d.total_order ? fmtRp(d.total_order) : '-'}</td>
+          <td>${opts}</td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="6" class="mut">Belum ada draft tersimpan.</td></tr>`;
+      el("#draftRows").innerHTML = rows;
+    }
+
+    async function chooseDistributor() {
+      const id = el("#draftIdChoose").value.trim();
+      const did = el("#distIdChoose").value.trim();
+      if (!id || !did) { notify("chooseMsg", false, "Isi ID Order & ID Distributor."); return; }
+      const r = await fetch(EP.choose(id), {method:"POST", headers:{'Content-Type':'application/json'}, body: JSON.stringify({id_distributor: parseInt(did,10)})});
+      const j = await r.json().catch(()=>({}));
+      if (r.ok) {
+        notify("chooseMsg", true, "Pilihan distributor terkirim.");
+        loadDrafts();
+      } else {
+        notify("chooseMsg", false, `Gagal: ${j.error||r.status}`);
+      }
+    }
+
+    async function loadOneDraft() {
+      const id = el("#resiDraftId").value.trim();
+      if (!id) return;
+      const r = await fetch(EP.draftOne(id));
+      const d = await r.json().catch(()=>null);
+      if (!r.ok || !d) {
+        el("#resiBox").style.display="block";
+        el("#resiBox").className="note err";
+        el("#resiBox").innerHTML="Draft tidak ditemukan.";
+        return;
+      }
+      const noResi = d.no_resi ? `<b>No Resi:</b> ${d.no_resi}` : "Resi belum tersedia.";
+      const eta = d.eta_delivery_date ? `<br><b>ETA:</b> ${d.eta_delivery_date}` : "";
+      const tot = d.total_pembayaran ? `<br><b>Total Pembayaran:</b> ${fmtRp(d.total_pembayaran)}` : "";
+      el("#resiBox").style.display="block";
+      el("#resiBox").className="note ok";
+      el("#resiBox").innerHTML = `Order <b>#${id}</b><br>${noResi}${eta}${tot}`;
+    }
+
+    // init
+    document.addEventListener("DOMContentLoaded", ()=>{
+      loadProducts();
+      refreshCart();
+    });
+    el("#searchBox").addEventListener("input", ()=>loadProducts());
+    el("#supplierSel").addEventListener("change", ()=>loadProducts());
+  </script>
+</body>
+</html>

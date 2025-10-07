@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Admin — SEHAT BUGAR POS</title>
+  <style>
+    :root{
+      --bg:#f8fafc; 
+      --card:#ffffff; 
+      --muted:#64748b; 
+      --text:#1e293b; 
+      --line:#e2e8f0;
+      --blue:#3b82f6; 
+      --blue-600:#2563eb; 
+      --blue-700:#1d4ed8; 
+      --chip:#f1f5f9; 
+      --green:#10b981; 
+      --amber:#f59e0b; 
+      --purple:#8b5cf6;
+      --shadow: 0 1px 3px rgba(0,0,0,.08);
+      --shadow-lg: 0 4px 12px rgba(0,0,0,.1);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{
+      background:var(--bg);
+      color:var(--text);
+      font:14px/1.6 'Segoe UI',Inter,ui-sans-serif,system-ui,Roboto,Helvetica,Arial;
+    }
+    
+    /* NAVBAR */
+    .navbar{
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+      color:#fff;
+      padding:20px 32px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      position:sticky;
+      top:0;
+      z-index:100;
+      box-shadow:0 2px 8px rgba(37,99,235,.2);
+    }
+    .brand{display:flex;gap:14px;align-items:center}
+    .brand .ico{
+      width:42px;
+      height:42px;
+      border-radius:12px;
+      background:rgba(255,255,255,.2);
+      display:grid;
+      place-items:center;
+      font-size:22px;
+      box-shadow:0 2px 8px rgba(0,0,0,.1);
+    }
+    .brand h1{
+      font-weight:800;
+      font-size:20px;
+      letter-spacing:.6px;
+      text-shadow:0 1px 3px rgba(0,0,0,.1);
+    }
+    .brand p{opacity:.95;font-size:13px;margin-top:2px}
+    
+    /* BUTTONS */
+    .btn{
+      border:none;
+      border-radius:10px;
+      padding:11px 18px;
+      font-weight:600;
+      cursor:pointer;
+      transition:all .2s ease;
+      font-size:14px;
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .btn-primary{
+      background:var(--blue);
+      color:white;
+      box-shadow:var(--shadow);
+    }
+    .btn-primary:hover{
+      background:var(--blue-600);
+      box-shadow:var(--shadow-lg);
+    }
+    .btn-ghost{
+      background:rgba(255,255,255,.2);
+      border:1px solid rgba(255,255,255,.3);
+      color:#fff;
+      backdrop-filter:blur(8px);
+    }
+    .btn-ghost:hover{
+      background:rgba(255,255,255,.3);
+      border-color:rgba(255,255,255,.4);
+    }
+    
+    /* CONTAINER */
+    .container{max-width:1400px;margin:0 auto;padding:32px 24px}
+    
+    /* TABS */
+    .tabs{
+      display:flex;
+      gap:12px;
+      justify-content:flex-end;
+      flex-wrap:wrap;
+      margin-bottom:24px;
+    }
+    .tab{
+      padding:12px 22px;
+      border-radius:12px;
+      background:var(--card);
+      border:2px solid var(--line);
+      color:var(--muted);
+      font-weight:600;
+      cursor:pointer;
+      transition:all .2s ease;
+      font-size:14px;
+      box-shadow:var(--shadow);
+    }
+    .tab:hover{
+      background:#f1f5f9;
+      border-color:#cbd5e1;
+      transform:translateY(-1px);
+    }
+    .tab.active{
+      background:linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+      color:white;
+      box-shadow:var(--shadow-lg);
+      border-color:transparent;
+    }
+    
+    /* SECTIONS */
+    .section{display:none;animation:fadeIn .3s ease}
+    .section.active{display:block}
+    @keyframes fadeIn{
+      from{opacity:0;transform:translateY(10px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+    
+    /* CARDS */
+    .cards{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+      gap:18px;
+      margin-bottom:28px;
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:16px;
+      box-shadow:var(--shadow);
+      transition:all .3s ease;
+      overflow:hidden;
+    }
+    .card:hover{
+      transform:translateY(-2px);
+      box-shadow:var(--shadow-lg);
+      border-color:#cbd5e1;
+    }
+    .card-body{padding:24px}
+    
+    /* STATS */
+    .stat-label{
+      font-size:11px;
+      text-transform:uppercase;
+      color:var(--muted);
+      font-weight:700;
+      letter-spacing:.8px;
+      margin-bottom:8px;
+    }
+    .stat-value{
+      font-size:32px;
+      font-weight:900;
+      margin-bottom:8px;
+      background:linear-gradient(135deg, var(--blue), var(--purple));
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      background-clip:text;
+    }
+    
+    /* TABLE */
+    .toolbar{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      align-items:center;
+      margin-bottom:20px;
+      padding:20px;
+      background:#f8fafc;
+      border-radius:12px;
+      border:1px solid var(--line);
+    }
+    .input,.select{
+      padding:11px 14px;
+      border-radius:10px;
+      border:2px solid var(--line);
+      background:var(--card);
+      color:var(--text);
+      font-size:14px;
+      transition:all .2s ease;
+    }
+    .input{flex:1;min-width:200px}
+    .input:focus,.select:focus{
+      outline:none;
+      border-color:var(--blue);
+      box-shadow:0 0 0 3px rgba(59,130,246,.1);
+    }
+    .table-wrap{
+      overflow-x:auto;
+      border-radius:12px;
+      border:1px solid var(--line);
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      background:var(--card);
+    }
+    thead{background:#f8fafc}
+    th{
+      padding:16px 12px;
+      text-align:left;
+      font-weight:700;
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.6px;
+      color:var(--muted);
+      border-bottom:2px solid var(--line);
+    }
+    td{
+      padding:14px 12px;
+      border-bottom:1px solid var(--line);
+      color:var(--text);
+    }
+    tbody tr{transition:background .2s ease}
+    tbody tr:hover{background:#f8fafc}
+    
+    /* UTILITIES */
+    .muted{color:var(--muted)}
+    .chip{
+      display:inline-block;
+      padding:7px 13px;
+      background:var(--chip);
+      border:1px solid var(--line);
+      border-radius:999px;
+      color:var(--muted);
+      font-weight:600;
+      font-size:13px;
+    }
+    .right{text-align:right}
+    .center{text-align:center}
+    .badge{
+      padding:5px 12px;
+      border-radius:999px;
+      font-weight:700;
+      font-size:12px;
+    }
+    .badge-ok{
+      background:#d1fae5;
+      color:#065f46;
+      border:1px solid #6ee7b7;
+    }
+    .badge-low{
+      background:#fee2e2;
+      color:#991b1b;
+      border:1px solid #fca5a5;
+    }
+    .item{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:18px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      margin-bottom:14px;
+      transition:all .2s ease;
+      box-shadow:var(--shadow);
+    }
+    .item:hover{
+      border-color:#cbd5e1;
+      box-shadow:var(--shadow-lg);
+    }
+    .hr{height:1px;background:var(--line);margin:14px 0}
+    .list{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+
+    /* BELANJA */
+    .b-card{
+      background:var(--card);
+      border-radius:14px;
+      border:1px solid var(--line);
+      box-shadow:var(--shadow);
+      transition:all .3s ease;
+    }
+    .b-card:hover{
+      box-shadow:var(--shadow-lg);
+      transform:translateY(-1px);
+    }
+    .b-btn-primary{
+      background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+      color:#fff;
+      border:none;
+      border-radius:10px;
+      padding:11px 18px;
+      font-weight:600;
+      cursor:pointer;
+      transition:all .2s ease;
+      font-size:14px;
+      box-shadow:var(--shadow);
+    }
+    .b-btn-primary:hover{
+      transform:translateY(-1px);
+      box-shadow:var(--shadow-lg);
+    }
+    .b-skeleton{
+      position:relative;
+      overflow:hidden;
+      background:#e2e8f0;
+      border-radius:8px;
+    }
+    .b-skeleton::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      transform:translateX(-100%);
+      background:linear-gradient(90deg,rgba(226,232,240,0) 0%,rgba(203,213,225,.9) 50%,rgba(226,232,240,0) 100%);
+      animation:b-shimmer 1.4s infinite;
+    }
+    @keyframes b-shimmer{100%{transform:translateX(100%)}}
+    .b-cart-section{
+      max-height:0;
+      overflow:hidden;
+      transition:max-height .4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .b-cart-section.show{max-height:3000px}
+    .b-text{color:var(--text)}
+    .b-muted{color:var(--muted)}
+    .b-table th{
+      color:var(--muted);
+      font-weight:700;
+      background:#f8fafc;
+    }
+    .b-table tbody{background:var(--card)}
+    .b-table tbody tr{border-bottom:1px solid var(--line)}
+    .b-table tbody tr:hover{background:#f8fafc}
+    .b-pill{
+      background:var(--chip);
+      border:1px solid var(--line);
+      border-radius:.8rem;
+      padding:.3rem .8rem;
+      font-size:12px;
+      font-weight:600;
+      color:var(--muted);
+    }
+    
+    /* RESPONSIVE */
+    @media (max-width:960px){
+      .hide-md{display:none}
+      .navbar{padding:16px 20px}
+      .container{padding:20px 16px}
+      .cards{
+        grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+        gap:14px;
+      }
+      .toolbar{flex-direction:column;align-items:stretch}
+      .input{min-width:100%}
+    }
+    
+    /* LOADING STATES */
+    .loading{opacity:.6;pointer-events:none}
+    .hidden{display:none!important}
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="brand">
+      <div class="ico">🛠️</div>
+      <div>
+        <h1>SEHAT BUGAR — Admin</h1>
+        <p>Halo, {{ username }}</p>
+      </div>
+    </div>
+    <button class="btn btn-ghost" onclick="location.href='/logout'">Logout</button>
+  </div>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab active" data-tab="inventory">📦 Inventory</button>
+      <button class="tab" data-tab="belanja">🛒 Restock</button>
+      <button class="tab" data-tab="drafts">📋 Draft Orders</button>
+    </div>
+
+    <!-- ===== STATS ===== -->
+    <div class="cards">
+      <div class="card"><div class="card-body">
+        <div class="stat-label">Total Produk</div>
+        <div class="stat-value" id="statTotalProduk">0</div>
+        <div class="muted">Semua item di tabel produk</div>
+      </div></div>
+
+      <div class="card"><div class="card-body">
+        <div class="stat-label">Total Stok (Unit)</div>
+        <div class="stat-value" id="statTotalUnit">0</div>
+        <div class="muted">Jumlah quantity seluruh produk</div>
+      </div></div>
+
+      <div class="card"><div class="card-body">
+        <div class="stat-label">Nilai Persediaan</div>
+        <div class="stat-value" id="statNilaiPersediaan">Rp 0</div>
+        <div class="muted">∑ (harga_supplier × quantity)</div>
+      </div></div>
+
+      <div class="card"><div class="card-body">
+        <div class="stat-label">Potensi Omzet</div>
+        <div class="stat-value" id="statPotensiOmzet">Rp 0</div>
+        <div class="muted">∑ (harga_jual × quantity)</div>
+      </div></div>
+
+      <div class="card"><div class="card-body">
+        <div class="stat-label">Low Stock</div>
+        <div class="stat-value">
+          <span id="statLowStock">0</span> <span class="muted" id="statLowThreshold"></span>
+        </div>
+        <div class="muted">Produk di bawah ambang</div>
+      </div></div>
+    </div>
+
+    <!-- ===== INVENTORY ===== -->
+    <div class="section active" id="inventory">
+      <div class="card"><div class="card-body">
+        <div class="toolbar">
+          <input class="input" id="search" placeholder="🔎 Cari nama / ID produk..."/>
+          <select class="select" id="sortBy">
+            <option value="nama_produk">Sort: Nama</option>
+            <option value="id_produk">Sort: ID</option>
+            <option value="quantity">Sort: Stok</option>
+            <option value="harga_supplier">Sort: Harga Supplier</option>
+            <option value="harga_jual">Sort: Harga Jual</option>
+            <option value="berat">Sort: Berat</option>
+          </select>
+          <select class="select" id="sortDir">
+            <option value="asc">↑ Naik</option>
+            <option value="desc">↓ Turun</option>
+          </select>
+          <select class="select" id="perPage">
+            <option value="25">25 / halaman</option>
+            <option value="50" selected>50 / halaman</option>
+            <option value="100">100 / halaman</option>
+          </select>
+          <span class="chip" id="invInfo">Page 1/1</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nama Produk</th>
+                <th class="center">Stok</th>
+                <th class="right">Harga Supplier</th>
+                <th class="right">Harga Jual</th>
+                <th class="right">Berat</th>
+              </tr>
+            </thead>
+            <tbody id="rows">
+              <tr><td colspan="6" class="center muted" style="padding:32px">Memuat data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:16px">
+          <button class="btn btn-ghost" id="prevBtn" style="background:var(--card);color:var(--text);border:2px solid var(--line)">« Prev</button>
+          <button class="btn btn-ghost" id="nextBtn" style="background:var(--card);color:var(--text);border:2px solid var(--line)">Next »</button>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- ===== DRAFTS ===== -->
+    <div class="section" id="drafts">
+      <div class="card"><div class="card-body">
+        <div class="toolbar">
+          <span class="chip">📋 Draft Orders</span>
+          <button class="btn btn-primary" onclick="loadDrafts()">🔄 Refresh</button>
+        </div>
+        <div id="draftList" class="list">
+          <div class="muted center" style="padding:40px">Belum ada draft.</div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- ===== BELANJA (RESTOCK) — Supplier 1/2 ===== -->
+    <div class="section" id="belanja">
+      <div style="max-width:100%;margin:0 auto;padding:0">
+        <!-- Control Bar -->
+        <div class="b-card" style="padding:28px;margin-bottom:20px">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:16px">
+            <div>
+              <label class="b-text" style="display:block;font-size:12px;font-weight:700;margin-bottom:8px">Sumber Data</label>
+              <select id="b-sourceSel" style="width:100%;padding:11px 14px;border:2px solid var(--line);border-radius:10px;font-size:14px;background:var(--card);color:var(--text)">
+                <option value="supplier" selected>Supplier</option>
+                <option value="supplier2">Supplier2</option>
+              </select>
+            </div>
+            <div>
+              <label class="b-text" style="display:block;font-size:12px;font-weight:700;margin-bottom:8px">ID Supplier</label>
+              <input   type="hidden" id="b-supplierIdInput" placeholder="otomatis: 1 atau 2" style="width:100%;padding:11px 14px;border:2px solid var(--line);border-radius:10px;font-size:14px;background:var(--card);color:var(--text)"/>
+            </div>
+            <div style="grid-column:span 2">
+              <label class="b-text" style="display:block;font-size:12px;font-weight:700;margin-bottom:8px">Cari Produk</label>
+              <input id="b-searchInput" type="search" placeholder="🔍 Cari nama / ID / kategori / deskripsi…" style="width:100%;padding:11px 14px;border:2px solid var(--line);border-radius:10px;font-size:14px;background:var(--card);color:var(--text)"/>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+            <select id="b-sortSel" style="padding:11px 14px;border:2px solid var(--line);border-radius:10px;font-size:14px;background:var(--card);color:var(--text)">
+              <option value="nama_product">Sort: Nama</option>
+              <option value="harga">Sort: Harga</option>
+              <option value="stok">Sort: Stok</option>
+              <option value="expired_date">Sort: Expired</option>
+              <option value="kategori">Sort: Kategori</option>
+            </select>
+
+            <button id="b-refreshBtn" class="b-btn-primary" style="background:linear-gradient(135deg,#105676 0%,#9f9f9f 100%)">🔄 Refresh</button>
+            <button id="b-bulkAddBtn" class="b-btn-primary" style="background:linear-gradient(135deg,#105676 0%,#9f9f9f 100%)">➕ Tambah Terpilih</button>
+            <button id="b-openCartBtn" class="b-btn-primary" style="background:linear-gradient(135deg,#105676 0%,#9f9f9f 100%)">🛒 Keranjang (<span id="b-cartCount">0</span>)</button>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="b-card" style="margin-bottom:20px">
+          <div style="overflow-x:auto">
+            <table class="min-w-full text-sm b-table" style="width:100%">
+              <thead id="b-thead"></thead>
+              <tbody id="b-tbody"></tbody>
+            </table>
+
+            <!-- Skeleton -->
+            <div id="b-tableSkeleton" class="hidden" style="padding:28px">
+              <div style="height:24px;width:160px;margin-bottom:12px" class="b-skeleton"></div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div style="height:40px" class="b-skeleton"></div>
+                <div style="height:40px" class="b-skeleton"></div>
+                <div style="height:40px" class="b-skeleton"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status -->
+        <p id="b-status" class="b-muted b-card" style="padding:14px 20px;margin-bottom:20px;border:1px solid var(--line)"></p>
+
+        <!-- Cart Section -->
+        <div id="b-cartSection" class="b-cart-section">
+          <div class="b-card" style="padding:28px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+              <div>
+                <h2 class="b-text" style="font-weight:800;font-size:22px">🛒 Keranjang Belanja</h2>
+                <p class="b-muted" style="font-size:13px;margin-top:6px">Review pesanan Anda</p>
+              </div>
+              <button id="b-closeCartBtn" class="b-muted" style="font-size:24px;font-weight:800;border:none;background:transparent;cursor:pointer;transition:all .2s">✕</button>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px" id="b-cartItems">
+              <div class="b-muted" style="text-align:center;padding:40px 0">🛒<br>Keranjang kosong</div>
+            </div>
+
+            <div style="border-top:2px solid var(--line);padding-top:20px">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+                <span class="b-text" style="font-weight:700;font-size:17px">Total Pembayaran</span>
+                <span id="b-cartTotal" style="font-weight:900;font-size:26px;color:#667eea">Rp 0</span>
+              </div>
+              <div style="display:flex;gap:12px">
+                <button id="b-clearCartBtn" class="b-text" style="flex:1;border:2px solid var(--line);border-radius:10px;padding:13px;background:var(--card);cursor:pointer;font-weight:600;transition:all .2s">🗑 Clear</button>
+                <button id="b-checkoutBtn" class="b-btn-primary" style="flex:1;padding:13px">💳 Checkout</button>
+              </div>
+              <small class="b-muted" style="display:block;text-align:center;margin-top:10px">Pastikan ID Supplier sudah terisi</small>
+            </div>
+
+            <!-- Distributor -->
+            <section id="b-cartDist" class="hidden" style="margin-top:28px">
+              <header style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+                <div>
+                  <h3 class="b-text" style="font-weight:800;font-size:18px">Pilih Distributor</h3>
+                  <p id="b-cartDistInfo" class="b-muted" style="font-size:13px;margin-top:4px">Pilih opsi pengiriman</p>
+                </div>
+                <span id="b-cartDistOrder" class="b-muted b-pill"></span>
+              </header>
+
+              <div id="b-cartDistLoading" class="hidden" style="margin-top:14px;border:2px dashed var(--line);border-radius:12px;padding:20px;text-align:center;color:var(--muted)">
+                Memuat opsi distributor…
+              </div>
+
+              <div id="b-cartDistEmpty" class="hidden" style="margin-top:14px;border:2px dashed var(--line);border-radius:12px;padding:20px;text-align:center;color:var(--muted)">
+                Belum ada opsi distributor untuk order ini.
+                <button id="b-reloadDistBtnEmpty" class="b-btn-primary" style="margin-left:10px;padding:8px 14px">Muat ulang</button>
+              </div>
+
+              <div id="b-cartDistOptions" style="margin-top:12px;display:flex;flex-direction:column;gap:12px"></div>
+
+              <div style="margin-top:16px;display:flex;gap:12px;align-items:center">
+                <button id="b-reloadDistBtn" class="b-text" style="border:2px solid var(--line);border-radius:10px;padding:11px 16px;background:var(--card);cursor:pointer;font-weight:600">🔄 Muat ulang</button>
+                <button id="b-confirmDistBtn" class="b-btn-primary" disabled>✓ Konfirmasi Distributor</button>
+              </div>
+            </section>
+
+            <!-- Resi -->
+            <section id="b-cartResi" class="hidden" style="margin-top:28px;border:2px solid #86efac;background:#f0fdf4;border-radius:14px;padding:20px">
+              <h3 style="font-weight:800;color:#166534;margin:0 0 10px;font-size:18px">✓ Informasi Pengiriman</h3>
+              <div id="b-cartResiInfo" style="color:#166534;font-size:14px"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const rupiah = n=>'Rp '+(Math.round(Number(n)||0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+    const fmtNum = n=>(Math.round(Number(n)||0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+
+    document.querySelectorAll('.tab').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+        document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab==='belanja' && !window.__BELANJA_BOOTED__) BelanjaModule.init();
+        if (btn.dataset.tab==='drafts') loadDrafts();
+      });
+    });
+
+    async function loadStats(){
+      const r = await fetch('/api/admin/stats'); const d = await r.json();
+      document.getElementById('statTotalProduk').textContent = fmtNum(d.total_produk||0);
+      document.getElementById('statTotalUnit').textContent   = fmtNum(d.total_unit||0);
+      document.getElementById('statNilaiPersediaan').textContent = rupiah(d.nilai_persediaan||0);
+      document.getElementById('statPotensiOmzet').textContent    = rupiah(d.potensi_omzet||0);
+      document.getElementById('statLowStock').textContent    = fmtNum(d.low_stock||0);
+      document.getElementById('statLowThreshold').textContent= `(≤ ${fmtNum(d.threshold||10)})`;
+    }
+
+    let state = { q:'', page:1, per_page:50, sort_by:'nama_produk', sort_dir:'asc', total:0, pages:1 };
+    const search   = document.getElementById('search');
+    const sortBy   = document.getElementById('sortBy');
+    const sortDir  = document.getElementById('sortDir');
+    const perPage  = document.getElementById('perPage');
+    const rows     = document.getElementById('rows');
+    const prevBtn  = document.getElementById('prevBtn');
+    const nextBtn  = document.getElementById('nextBtn');
+    const invInfo  = document.getElementById('invInfo');
+
+    search.addEventListener('input', ()=>{ state.q=search.value.trim(); state.page=1; loadTable(); });
+    sortBy.addEventListener('change', ()=>{ state.sort_by=sortBy.value; state.page=1; loadTable(); });
+    sortDir.addEventListener('change', ()=>{ state.sort_dir=sortDir.value; state.page=1; loadTable(); });
+    perPage.addEventListener('change', ()=>{ state.per_page=parseInt(perPage.value,10); state.page=1; loadTable(); });
+    prevBtn.addEventListener('click', ()=>{ if(state.page>1){ state.page--; loadTable(); }});
+    nextBtn.addEventListener('click', ()=>{ if(state.page<state.pages){ state.page++; loadTable(); }});
+
+    async function loadTable(){
+      rows.innerHTML = `<tr><td colspan="6" class="center muted" style="padding:32px">Memuat data...</td></tr>`;
+      const params = new URLSearchParams({
+        q: state.q, page: state.page, per_page: state.per_page,
+        sort_by: state.sort_by, sort_dir: state.sort_dir
+      });
+      const r = await fetch('/api/admin/produk?'+params.toString());
+      const d = await r.json();
+      state.total=d.total; state.pages=d.pages;
+      invInfo.textContent = `Page ${state.page}/${state.pages||1}`;
+      if (!d.items || !d.items.length){
+        rows.innerHTML = `<tr><td colspan="6" class="center muted" style="padding:32px">Tidak ada data</td></tr>`;
+        return;
+      }
+      rows.innerHTML = d.items.map(p=>{
+        const badge = p.quantity<=10
+          ? `<span class="badge badge-low">${fmtNum(p.quantity)}</span>`
+          : `<span class="badge badge-ok">${fmtNum(p.quantity)}</span>`;
+        return `
+          <tr>
+            <td>${p.id_produk}</td>
+            <td>${p.nama_produk}</td>
+            <td class="center">${badge}</td>
+            <td class="right">${rupiah(p.harga_supplier)}</td>
+            <td class="right">${rupiah(p.harga_jual)}</td>
+            <td class="right">${(Number(p.berat)||0).toFixed(2)} KG/item</td>
+          </tr>`;
+      }).join('');
+      prevBtn.disabled = state.page<=1;
+      nextBtn.disabled = state.page>=state.pages;
+    }
+
+    async function loadDrafts(){
+      const r = await fetch('/api/orders/drafts'); const data = await r.json();
+      const mount = document.getElementById('draftList');
+      if (!Array.isArray(data) || !data.length){
+        mount.innerHTML = `<div class="muted center" style="padding:40px">Belum ada draft.</div>`;
+        return;
+      }
+      mount.innerHTML = data.map(d=>renderDraftCard(d)).join('');
+    }
+    function renderDraftCard(d){
+      const rup = v => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(v||0);
+      const opts = Array.isArray(d.distributor_options)?d.distributor_options:[];
+      const head = `
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><h4 style="margin:0;font-size:16px">Order #${d.id_order||'-'}</h4><div class="muted" style="font-size:12px;margin-top:4px">Supplier: #${d.id_supplier || '-'}</div></div>
+          <div class="chip">Total: <b style="margin-left:6px">${rup(d.total_order||0)}</b></div>
+        </div>`;
+      const resi = d.no_resi? `<div class="chip" style="margin-top:10px">🧾 Resi: <b>${d.no_resi}</b> • ETA: ${d.eta_delivery_date||'-'}</div>` : '';
+      const options = opts.length? `
+        <div class="table-wrap" style="margin-top:12px">
+          <table>
+            <thead><tr><th>Distributor</th><th class="right">Harga</th><th>Estimasi</th></tr></thead>
+            <tbody>${opts.map(o=>`
+              <tr>
+                <td>${o.nama_distributor || ('ID '+o.id_distributor)}</td>
+                <td class="right">Rp ${(o.harga_pengiriman||0).toLocaleString('id-ID')}</td>
+                <td>${o.estimasi||'-'}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>` : `<div class="muted" style="margin-top:10px">Menunggu opsi distributor dari supplier…</div>`;
+      return `<div class="item">${head}${options}${resi}</div>`;
+    }
+
+    const BelanjaModule = (function(){
+      const ENDPOINTS = { supplier:'/api/supplier/products', supplier2:'/api/supplier2/products' };
+      const BACKEND_CHECKOUT = '/api/orders/checkout';
+      const BACKEND_DRAFT_LATEST = '/api/orders/drafts/latest';
+      const BACKEND_DRAFT_BY_ID = id => `/api/orders/drafts/${id}`;
+      const BACKEND_CHOOSE = id => `/api/orders/drafts/${id}/choose`;
+
+      const el = {
+        thead:  ()=>document.getElementById('b-thead'),
+        tbody:  ()=>document.getElementById('b-tbody'),
+        skel:   ()=>document.getElementById('b-tableSkeleton'),
+        search: ()=>document.getElementById('b-searchInput'),
+        sort:   ()=>document.getElementById('b-sortSel'),
+        status: ()=>document.getElementById('b-status'),
+        btnRef: ()=>document.getElementById('b-refreshBtn'),
+        srcSel: ()=>document.getElementById('b-sourceSel'),
+        supInp: ()=>document.getElementById('b-supplierIdInput'),
+        cartSec:()=>document.getElementById('b-cartSection'),
+        openC:  ()=>document.getElementById('b-openCartBtn'),
+        closeC: ()=>document.getElementById('b-closeCartBtn'),
+        items:  ()=>document.getElementById('b-cartItems'),
+        total:  ()=>document.getElementById('b-cartTotal'),
+        count:  ()=>document.getElementById('b-cartCount'),
+        clear:  ()=>document.getElementById('b-clearCartBtn'),
+        checkout:()=>document.getElementById('b-checkoutBtn'),
+        bulk:   ()=>document.getElementById('b-bulkAddBtn'),
+        dist:   ()=>document.getElementById('b-cartDist'),
+        distOrder:()=>document.getElementById('b-cartDistOrder'),
+        distOpts: ()=>document.getElementById('b-cartDistOptions'),
+        distInfo: ()=>document.getElementById('b-cartDistInfo'),
+        distLoad: ()=>document.getElementById('b-cartDistLoading'),
+        distEmpty:()=>document.getElementById('b-cartDistEmpty'),
+        distReload:()=>document.getElementById('b-reloadDistBtn'),
+        distReloadEmpty:()=>document.getElementById('b-reloadDistBtnEmpty'),
+        distConfirm:()=>document.getElementById('b-confirmDistBtn'),
+        resiBox:()=>document.getElementById('b-cartResi'),
+        resiInfo:()=>document.getElementById('b-cartResiInfo'),
+      };
+
+      const rup = n => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n??0);
+      const srcToSup = s => s==='supplier2'?2:1;
+
+      let DATA = [], CACHE = [], SOURCE = 'supplier', lastLoad = 0, abortCtl=null;
+      window.currentOrderId = null;
+
+      function openCart(){ el.cartSec().classList.add('show'); setTimeout(()=>el.cartSec().scrollIntoView({behavior:'smooth',block:'nearest'}),100); }
+      function closeCart(){ el.cartSec().classList.remove('show'); }
+
+      function renderHeader(){
+        const s2 = SOURCE==='supplier2';
+        el.thead().innerHTML = `
+          <tr>
+            <th style="padding:14px;text-align:center"><input id="b-chkAll" type="checkbox"/></th>
+            <th class="b-text" style="padding:14px">ID</th>
+            <th class="b-text" style="padding:14px">Nama</th>
+            ${s2?'<th class="b-text" style="padding:14px">Kategori</th>':''}
+            <th class="b-text" style="padding:14px;text-align:right">Harga</th>
+            <th class="b-text" style="padding:14px;text-align:right">Stok</th>
+            ${s2?'<th class="b-text" style="padding:14px">Deskripsi</th>':'<th class="b-text" style="padding:14px">Expired</th>'}
+            <th class="b-text" style="padding:14px;text-align:center;width:110px">Qty</th>
+            <th class="b-text" style="padding:14px;text-align:center">Aksi</th>
+          </tr>`;
+        setTimeout(()=>{ const all=document.getElementById('b-chkAll'); if(all) all.addEventListener('change',e=>{ document.querySelectorAll('.b-rowChk').forEach(c=>c.checked=e.target.checked); });},0);
+      }
+
+      function render(){
+        const q = (el.search().value||'').trim().toLowerCase();
+        let rows = DATA.filter(d =>
+          String(d.nama_product||'').toLowerCase().includes(q) ||
+          String(d.id_product||'').toLowerCase().includes(q) ||
+          String(d.kategori||'').toLowerCase().includes(q) ||
+          String(d.deskripsi||'').toLowerCase().includes(q) ||
+          String(d.expired_date||'').toLowerCase().includes(q)
+        );
+        const key = el.sort().value;
+        rows.sort((a,b)=>{
+          if (['harga','stok'].includes(key)) return (Number(a[key]??0))-(Number(b[key]??0));
+          return String(a[key]??'').localeCompare(String(b[key]??''));
+        });
+        const s2 = SOURCE==='supplier2';
+        el.tbody().innerHTML = rows.map(item=>`
+          <tr style="transition:background .2s;border-bottom:1px solid var(--line)">
+            <td style="padding:14px;text-align:center"><input class="b-rowChk" type="checkbox" data-id="${item.id_product}"></td>
+            <td style="padding:14px"><span class="b-pill" style="font-family:ui-monospace">${item.id_product??''}</span></td>
+            <td style="padding:14px;font-weight:700" class="b-text">${item.nama_product??''}</td>
+            ${s2?`<td style="padding:14px" class="b-muted">${item.kategori??'-'}</td>`:''}
+            <td style="padding:14px;text-align:right;font-weight:700" class="b-text">${rup(item.harga)}</td>
+            <td style="padding:14px;text-align:right;font-weight:700;${Number(item.stok??0)<10?'color:#dc2626':'color:#059669'}">${item.stok??0}</td>
+            ${s2?`<td style="padding:14px" class="b-muted" title="${(item.deskripsi||'')}">${(item.deskripsi||'-').substring(0,50)}${(item.deskripsi||'').length>50?'...':''}</td>`:`<td style="padding:14px" class="b-muted">${item.expired_date??'-'}</td>`}
+            <td style="padding:14px;text-align:center">
+              <input type="number" min="1" max="${item.stok??999999}" value="1" class="b-qtyInput" data-id="${item.id_product}" style="width:90px;padding:9px;border:2px solid var(--line);border-radius:10px;font-size:14px;background:var(--card);color:var(--text)">
+            </td>
+            <td style="padding:14px;text-align:center">
+              <button class="b-btn-primary" style="padding:9px 16px;font-size:13px" onclick='BelanjaModule.addOne(${JSON.stringify(item.id_product)},${JSON.stringify(item.nama_product)},${JSON.stringify(item.harga)},${JSON.stringify(item.stok)},BelanjaModule.getQty("${item.id_product}"))'>+ Tambah</button>
+            </td>
+          </tr>`).join('');
+        el.status().textContent = `${rows.length} item ditampilkan dari ${SOURCE}${q?` (filter: "${q}")`:''}`;
+      }
+
+      async function load(){
+        el.skel().classList.remove('hidden');
+        if (abortCtl) try{abortCtl.abort()}catch(_){}
+        abortCtl = new AbortController(); const myId = ++lastLoad;
+
+        try{
+          const res = await fetch(ENDPOINTS[SOURCE], { headers:{Accept:'application/json'}, signal:abortCtl.signal });
+
+          if (!res.ok){
+            let err = {};
+            try { err = await res.json(); } catch(_) {}
+            const prefix = err.error ? `${err.error}: ` : "";
+            const msg = err.detail || err.body || `${res.status} ${res.statusText}`;
+            el.status().textContent = `Gagal memuat data: ${prefix}${msg}`;
+            DATA = []; renderHeader();
+            const col = SOURCE==='supplier2'?9:8;
+            el.tbody().innerHTML = `<tr><td colspan="${col}" style="padding:28px;text-align:center;color:#6b7280">${el.status().textContent}</td></tr>`;
+            return;
+          }
+
+          const json = await res.json().catch(()=>({}));
+          let incoming = Array.isArray(json) ? json : (json.data||json.items||json.products||[]);
+          if (!Array.isArray(incoming)) incoming = [];
+          if (myId!==lastLoad) return;
+
+          DATA = incoming; CACHE = incoming;
+          renderHeader(); render();
+          el.status().textContent = `Data termuat dari ${SOURCE} (${DATA.length} item).`;
+
+        }catch(e){
+          if (myId!==lastLoad) return;
+          el.status().textContent = "Gagal memuat data: " + (e?.message || e);
+          if (CACHE.length){ DATA=CACHE; renderHeader(); render(); }
+          else{
+            DATA=[]; renderHeader();
+            const col = SOURCE==='supplier2'?9:8;
+            el.tbody().innerHTML = `<tr><td colspan="${col}" style="padding:28px;text-align:center;color:#6b7280">Tidak ada data.</td></tr>`;
+          }
+        }finally{
+          if (myId===lastLoad) el.skel().classList.add('hidden');
+        }
+
+        await refreshCart();
+      }
+
+      function getQty(idp){
+        const elx = document.querySelector(`.b-qtyInput[data-id="${CSS.escape(String(idp))}"]`);
+        let q = parseInt(elx?.value||'1',10); if (isNaN(q)||q<=0) q=1;
+        const max = parseInt(elx?.getAttribute('max')||'0',10); if (max && q>max) q=max;
+        return q;
+      }
+      function findById(idp){ return DATA.find(d=>String(d.id_product)===String(idp)); }
+
+      async function refreshCart(){
+        const supplier = srcToSup(SOURCE);
+        const r = await fetch(`/api/cart/?supplier=${supplier}`, {credentials:'same-origin',headers:{Accept:'application/json'}});
+        const j = await r.json().catch(()=>({items:[],total:0}));
+        const items = j.items||[];
+        el.items().innerHTML = items.map(it=>`
+          <div style="display:flex;justify-content:space-between;align-items:center;border:2px solid var(--line);border-radius:14px;padding:14px;transition:all .2s;background:var(--card)">
+            <div style="min-width:0;flex:1">
+              <div class="b-text" style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px">${it.nama_product}</div>
+              <div class="b-muted" style="font-size:11px;margin-top:6px">ID: ${it.id_product} • Stok: ${it.stok}</div>
+              <div style="color:#667eea;font-weight:800;margin-top:6px;font-size:14px">${rup(it.harga)} × ${it.qty}</div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;margin-left:14px">
+              <button style="width:36px;height:36px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-weight:800;cursor:pointer;font-size:16px;transition:all .2s" onclick='BelanjaModule.updateQty(${JSON.stringify(it.id_product)},${Math.max(0,(it.qty-1))})'>−</button>
+              <span style="min-width:36px;text-align:center;font-weight:800;font-size:15px">${it.qty}</span>
+              <button style="width:36px;height:36px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-weight:800;cursor:pointer;font-size:16px;transition:all .2s" onclick='BelanjaModule.updateQty(${JSON.stringify(it.id_product)},${it.qty+1})'>+</button>
+            </div>
+          </div>`).join('') || '<div class="b-muted" style="text-align:center;padding:40px 0;font-size:16px">🛒<br><br>Keranjang kosong</div>';
+        el.total().textContent = rup(j.total||0);
+        el.count().textContent = items.reduce((a,b)=>a+(b.qty||0),0);
+      }
+
+      async function addOne(id_product,nama_product,harga,stok,qty=1){
+        const supplier = srcToSup(SOURCE);
+        const r = await fetch('/api/cart/add',{
+          method:'POST',credentials:'same-origin',
+          headers:{'Content-Type':'application/json',Accept:'application/json'},
+          body:JSON.stringify({id_product,nama_product,harga,stok,qty,supplier})
+        });
+        if (!r.ok){ const e = await r.json().catch(()=>({})); el.status().textContent = 'Gagal tambah ke keranjang: '+(e.error||r.status); return; }
+        await refreshCart(); el.status().textContent = `✓ Ditambahkan: ${nama_product} (×${qty})`; openCart();
+      }
+
+      async function bulkAdd(){
+        const ids = [...document.querySelectorAll('.b-rowChk:checked')].map(c=>c.dataset.id);
+        if (!ids.length){ el.status().textContent='Pilih item terlebih dahulu'; return; }
+        const items = ids.map(idp=>{ const it = findById(idp)||{}; return ({id_product:it.id_product,nama_product:it.nama_product,harga:it.harga,stok:it.stok,qty:getQty(idp)}); });
+        const supplier = srcToSup(SOURCE);
+        const r = await fetch('/api/cart/bulk_add',{
+          method:'POST',credentials:'same-origin',
+          headers:{'Content-Type':'application/json',Accept:'application/json'},
+          body: JSON.stringify({ items, supplier })
+        });
+        const j = await r.json().catch(()=>({}));
+        if (!r.ok){ el.status().textContent = 'Gagal tambah massal: '+(j.error||r.status); return; }
+        await refreshCart(); el.status().textContent = `✓ ${items.length} item ditambahkan ke keranjang`; openCart();
+      }
+
+      async function updateQty(id_product, qty){
+        const supplier = srcToSup(SOURCE);
+        const r = await fetch('/api/cart/update',{
+          method:'POST',credentials:'same-origin',
+          headers:{'Content-Type':'application/json',Accept:'application/json'},
+          body: JSON.stringify({ id_product, qty, supplier })
+        });
+        if (!r.ok) return;
+        await refreshCart();
+      }
+
+      async function clearCart(){
+        const supplier = srcToSup(SOURCE);
+        await fetch('/api/cart/clear',{
+          method:'POST',credentials:'same-origin',
+          headers:{'Content-Type':'application/json',Accept:'application/json'},
+          body: JSON.stringify({ supplier })
+        });
+        await refreshCart();
+      }
+
+      function distCardHTML(dist){
+        const code = dist.code || dist.id_distributor || '';
+        const name = dist.name || dist.nama_distributor || '-';
+        const service = dist.service || dist.layanan || 'Reguler';
+        const fee = dist.fee ?? dist.harga_pengiriman ?? dist.harga ?? 0;
+        const eta = dist.eta_text ?? dist.estimasi ?? '-';
+        const note = dist.note || '';
+        const feeFmt = new Intl.NumberFormat('id-ID').format(fee);
+        return `
+          <label style="display:flex;gap:14px;align-items:flex-start;border:2px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;transition:all .2s;background:var(--card)">
+            <input type="radio" name="b-distChoice" value="${code}" style="margin-top:6px;width:18px;height:18px">
+            <div style="flex:1">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <p class="b-text" style="font-weight:800;margin:0;font-size:15px">${name}</p>
+                <p style="font-weight:900;color:#667eea;margin:0;font-size:16px">Rp ${feeFmt}</p>
+              </div>
+              <p class="b-muted" style="margin:0;font-size:13px">${service} • ${eta}</p>
+              ${note?`<p class="b-muted" style="margin:8px 0 0;font-size:12px;background:var(--chip);padding:6px 10px;border-radius:10px;border:1px solid var(--line)">${note}</p>`:''}
+              <p class="b-muted" style="margin:8px 0 0;font-size:11px">Kode: ${code}</p>
+            </div>
+          </label>`;
+      }
+      function renderDistributors(opts=[]){
+        el.distOpts().innerHTML = opts.map(distCardHTML).join('');
+        const radios = el.distOpts().querySelectorAll('input[type="radio"]');
+        el.distConfirm().disabled = true;
+        radios.forEach(r=>r.addEventListener('change',()=>{ el.distConfirm().disabled=false; }));
+      }
+      function showDistributor({orderId,options,loading}){
+        el.dist().classList.remove('hidden');
+        el.distOrder().textContent = orderId?`Order #${orderId}`:'';
+        el.distInfo().textContent = 'Pilih salah satu opsi untuk melanjutkan.';
+        if (loading){ el.distLoad().classList.remove('hidden'); el.distEmpty().classList.add('hidden'); el.distOpts().innerHTML=''; el.distConfirm().disabled=true; return; }
+        el.distLoad().classList.add('hidden');
+        if (!options || !options.length){ el.distEmpty().classList.remove('hidden'); el.distOpts().innerHTML=''; el.distConfirm().disabled=true; }
+        else{ el.distEmpty().classList.add('hidden'); renderDistributors(options); }
+      }
+      async function fetchAndShowDistributors(oid){
+        showDistributor({orderId:oid,loading:true});
+        try{
+          const r = await fetch(BACKEND_DRAFT_BY_ID(oid),{headers:{Accept:'application/json'}});
+          const d = await r.json();
+          let opts = Array.isArray(d.distributor_options)? d.distributor_options : [];
+          if (!opts.length && d._raw && Array.isArray(d._raw.distributor_options)) opts = d._raw.distributor_options;
+          showDistributor({orderId:oid,options:opts,loading:false});
+        }catch(_){ showDistributor({orderId:oid,options:[],loading:false}); alert('Gagal memuat opsi distributor.'); }
+      }
+      async function confirmDistributor(orderId){
+        const checked = document.querySelector('#b-cartDistOptions input[type="radio"]:checked'); if (!checked) return;
+        const parsed = Number(String(checked.value).replace(/\D/g,'')) || Number(checked.value) || undefined;
+        const r = await fetch(BACKEND_CHOOSE(orderId),{
+          method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+          body: JSON.stringify({ id_distributor: parsed })
+        });
+        const j = await r.json().catch(()=>({}));
+        if (!r.ok){ alert('Konfirmasi distributor gagal: ' + (j.error||r.status)); return; }
+        el.distInfo().textContent = 'Distributor dikonfirmasi. Menunggu nomor resi…';
+      }
+
+      async function pollDistributorOptions(orderId, timeoutMs=90000){
+        const start = Date.now();
+        while (Date.now()-start < timeoutMs){
+          const url = orderId ? BACKEND_DRAFT_BY_ID(orderId) : BACKEND_DRAFT_LATEST;
+          const r = await fetch(url,{headers:{Accept:'application/json'}});
+          if (r.ok){
+            const d = await r.json();
+            let opts = Array.isArray(d.distributor_options)? d.distributor_options : [];
+            if (!opts.length && d._raw && Array.isArray(d._raw.distributor_options)) opts = d._raw.distributor_options;
+            const ido = d.id_order || d.id || orderId;
+            if (ido){ window.currentOrderId = Number(ido); }
+            if (ido && opts.length) return { id_order: ido, options: opts };
+          }
+          await new Promise(s=>setTimeout(s,1500));
+        }
+        throw new Error('Timeout menunggu opsi distributor.');
+      }
+      async function pollResi(oid, timeoutMs=300000){
+        const start = Date.now();
+        while (Date.now()-start < timeoutMs){
+          const r = await fetch(BACKEND_DRAFT_BY_ID(oid),{headers:{Accept:'application/json'}});
+          if (r.ok){ const d = await r.json(); if (d.no_resi) return d; }
+          await new Promise(s=>setTimeout(s,2000));
+        }
+        return null;
+      }
+      function renderResi(info){
+        const nf = v => new Intl.NumberFormat('id-ID',{maximumFractionDigits:0}).format(v??0);
+        el.resiBox().classList.remove('hidden');
+        el.resiInfo().innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div>No. Resi: <b style="color:#166534">${info.no_resi}</b></div>
+            <div>ETA: <b>${info.eta_delivery_date||'-'}</b></div>
+            <div>Total Pembayaran: <b>Rp ${nf(info.total_pembayaran||0)}</b></div>
+          </div>`;
+        el.distInfo().textContent = 'Resi diterima. Pengiriman dalam proses.';
+      }
+
+      async function doCheckout(){
+        const id_supplier = (el.supInp().value||'').trim();
+        if (!id_supplier){ el.status().textContent='⚠ Isi dulu ID Supplier.'; el.supInp().focus(); return; }
+        el.status().textContent='⏳ Checkout… mengirim pesanan ke supplier.';
+        const r = await fetch(BACKEND_CHECKOUT,{
+          method:'POST',credentials:'same-origin',
+          headers:{'Content-Type':'application/json',Accept:'application/json'},
+          body: JSON.stringify({ id_retail:2, id_supplier })
+        });
+        const j = await r.json().catch(()=>({}));
+        if (!r.ok){ el.status().textContent='❌ Gagal checkout: '+(j.error||r.status); return; }
+
+        let orderId = j?.id_order || j?.order?.id_order || j?.order?.order_id || j?.order?.id || j?.order_id;
+        if (!orderId){
+          try{ const r2 = await fetch(BACKEND_DRAFT_LATEST,{headers:{Accept:'application/json'}}); if (r2.ok){ const d = await r2.json(); orderId = d.id_order || d.id; } }catch(_){}
+        }
+        if (orderId) window.currentOrderId = Number(orderId);
+
+        await refreshCart(); openCart();
+        el.status().textContent='⏳ Menunggu opsi distributor dari supplier…';
+        try{
+          const {id_order,options} = await pollDistributorOptions(window.currentOrderId||null);
+          window.currentOrderId = Number(id_order);
+          showDistributor({orderId:id_order,options,loading:false});
+          el.status().textContent = `✓ Opsi distributor tersedia untuk Order #${id_order}.`;
+          (async()=>{ const info = await pollResi(id_order); if (info && info.no_resi) renderResi(info); })();
+          load();
+        }catch(e){
+          el.status().textContent = '⚠ '+e.message+' • Klik "Muat ulang" di panel distributor.';
+          window.currentOrderId = window.currentOrderId || null;
+          showDistributor({orderId:window.currentOrderId,options:[],loading:false});
+        }
+      }
+
+      function bindEvents(){
+        el.search().addEventListener('input',render);
+        el.sort().addEventListener('change',render);
+        el.btnRef().addEventListener('click',load);
+        el.srcSel().addEventListener('change', ()=>{
+          SOURCE = el.srcSel().value;
+          el.supInp().value = String(srcToSup(SOURCE));
+          el.search().value = '';
+          renderHeader(); load();
+        });
+
+        el.openC().addEventListener('click',()=>{ openCart(); refreshCart(); });
+        el.closeC().addEventListener('click',closeCart);
+        el.clear().addEventListener('click',clearCart);
+        el.bulk().addEventListener('click',bulkAdd);
+        el.checkout().addEventListener('click',doCheckout);
+
+        el.distReload()?.addEventListener('click',()=>{ if (window.currentOrderId) fetchAndShowDistributors(window.currentOrderId); });
+        el.distReloadEmpty()?.addEventListener('click',()=>{ if (window.currentOrderId) fetchAndShowDistributors(window.currentOrderId); });
+        el.distConfirm()?.addEventListener('click',()=>{ if (window.currentOrderId) confirmDistributor(window.currentOrderId); });
+      }
+
+      function init(){
+        if (window.__BELANJA_BOOTED__) return;
+        window.__BELANJA_BOOTED__ = true;
+        SOURCE = 'supplier';
+        el.supInp().value = String(srcToSup(SOURCE));
+        renderHeader(); bindEvents(); load();
+      }
+
+      return { init, getQty, addOne, updateQty };
+    })();
+
+    document.addEventListener('DOMContentLoaded', ()=>{
+      loadStats(); loadTable();
+    });
+  </script>
+</body>
+</html>

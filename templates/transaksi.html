@@ -1,0 +1,694 @@
+<!--templates/transaksi.html-->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaksi - SEHAT BUGAR POS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f8fafc;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 16px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            font-size: 28px;
+        }
+
+        .brand-text h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .brand-text p {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .nav-link {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.25);
+        }
+
+        .nav-link.active {
+            background: white;
+            color: #1e3c72;
+        }
+
+        .btn-logout {
+            background: rgba(220, 38, 38, 0.9);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+            margin-left: 8px;
+        }
+
+        .btn-logout:hover {
+            background: rgba(220, 38, 38, 1);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            color: #1e293b;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: #64748b;
+            font-size: 15px;
+        }
+
+        .filter-section {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border: 1px solid #e5e7eb;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .filter-group {
+            flex: 1;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 8px;
+        }
+
+        .filter-group input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .filter-group input:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+
+        .transactions-table {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border: 1px solid #e5e7eb;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f8fafc;
+        }
+
+        th {
+            text-align: left;
+            padding: 16px 20px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        td {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 14px;
+            color: #1e293b;
+        }
+
+        tbody tr {
+            transition: all 0.2s;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .transaction-id {
+            font-weight: 700;
+            color: #2a5298;
+        }
+
+        .transaction-date {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .transaction-amount {
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-cash {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-debit {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-qris {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .btn-detail {
+            background: #2a5298;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-detail:hover {
+            background: #1e3c72;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #94a3b8;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        /* Modal Detail */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 50px auto;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.3);
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 24px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .btn-close-modal {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s;
+        }
+
+        .btn-close-modal:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .detail-label {
+            color: #64748b;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .detail-value {
+            color: #1e293b;
+            font-weight: 600;
+        }
+
+        .detail-items {
+            margin-top: 24px;
+        }
+
+        .detail-items h3 {
+            font-size: 16px;
+            color: #1e293b;
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .detail-item-name {
+            flex: 1;
+            font-size: 14px;
+            color: #1e293b;
+        }
+
+        .detail-item-qty {
+            color: #64748b;
+            margin: 0 16px;
+            font-size: 14px;
+        }
+
+        .detail-item-price {
+            font-weight: 600;
+            color: #2a5298;
+        }
+
+        .detail-total {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            font-size: 20px;
+            font-weight: 700;
+            color: #1e3c72;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+        }
+
+        @media (max-width: 768px) {
+            .filter-section {
+                flex-direction: column;
+            }
+
+            table {
+                font-size: 13px;
+            }
+
+            th, td {
+                padding: 12px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="brand">
+            <div class="brand-icon">🏪</div>
+            <div class="brand-text">
+                <h1>SEHAT BUGAR</h1>
+                <p>Kasir: {{ username }}</p>
+            </div>
+        </div>
+        <div class="nav-menu">
+            <a href="/kasir" class="nav-link">💳 Kasir</a>
+            <a href="/kasir/transaksi" class="nav-link active">📋 Transaksi</a>
+            <a href="/kasir/laporan" class="nav-link">📊 Laporan</a>
+            <button onclick="location.href='/logout'" class="btn-logout">Logout</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>📋 Daftar Transaksi</h1>
+            <p>Kelola dan lihat semua transaksi penjualan</p>
+        </div>
+
+        <div class="filter-section">
+            <div class="filter-group">
+                <label>Tanggal</label>
+                <input type="date" id="filterDate">
+            </div>
+            <div class="filter-group">
+                <label>Cari No. Transaksi</label>
+                <input type="text" id="searchTransaction" placeholder="Cari nomor transaksi...">
+            </div>
+        </div>
+
+        <div class="transactions-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No. Transaksi</th>
+                        <th>Tanggal & Waktu</th>
+                        <th>Total</th>
+                        <th>Metode Bayar</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="transactionsList">
+                    <tr>
+                        <td colspan="5" class="loading">Memuat data...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal Detail Transaksi -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Detail Transaksi</h2>
+                <button class="btn-close-modal" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <div class="loading">Memuat detail...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allTransactions = [];
+
+        // Load transactions on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTransactions();
+            
+            // Set today's date as default
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('filterDate').value = today;
+        });
+
+        // Filter by date
+        document.getElementById('filterDate').addEventListener('change', function() {
+            filterTransactions();
+        });
+
+        // Search transaction
+        document.getElementById('searchTransaction').addEventListener('input', function() {
+            filterTransactions();
+        });
+
+        async function loadTransactions() {
+            try {
+                const response = await fetch('/api/transaksi?limit=100');
+                const data = await response.json();
+                allTransactions = data;
+                displayTransactions(data);
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('transactionsList').innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            <div class="empty-icon">⚠️</div>
+                            <div>Gagal memuat data transaksi</div>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        function filterTransactions() {
+            const dateFilter = document.getElementById('filterDate').value;
+            const searchQuery = document.getElementById('searchTransaction').value.toLowerCase();
+
+            let filtered = allTransactions;
+
+            // Filter by date
+            if (dateFilter) {
+                filtered = filtered.filter(t => {
+                    const tDate = new Date(t.tanggal).toISOString().split('T')[0];
+                    return tDate === dateFilter;
+                });
+            }
+
+            // Filter by search
+            if (searchQuery) {
+                filtered = filtered.filter(t => {
+                    const id = t.id_transaksi.toString().padStart(6, '0');
+                    return id.includes(searchQuery);
+                });
+            }
+
+            displayTransactions(filtered);
+        }
+
+        function displayTransactions(transactions) {
+            const tbody = document.getElementById('transactionsList');
+
+            if (transactions.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            <div class="empty-icon">📭</div>
+                            <div>Tidak ada transaksi ditemukan</div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            let html = '';
+            transactions.forEach(t => {
+                const date = new Date(t.tanggal);
+                const formattedDate = date.toLocaleDateString('id-ID', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                });
+                const formattedTime = date.toLocaleTimeString('id-ID', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                const badgeClass = `badge-${t.metode_bayar}`;
+
+                html += `
+                    <tr>
+                        <td class="transaction-id">#${t.id_transaksi.toString().padStart(6, '0')}</td>
+                        <td>
+                            <div>${formattedDate}</div>
+                            <div class="transaction-date">${formattedTime}</div>
+                        </td>
+                        <td class="transaction-amount">Rp ${formatNumber(t.total_harga)}</td>
+                        <td><span class="badge ${badgeClass}">${t.metode_bayar}</span></td>
+                        <td><button class="btn-detail" onclick="showDetail(${t.id_transaksi})">Lihat Detail</button></td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+        }
+
+        async function showDetail(id) {
+            document.getElementById('detailModal').style.display = 'block';
+            document.getElementById('modalBody').innerHTML = '<div class="loading">Memuat detail...</div>';
+
+            try {
+                const response = await fetch(`/api/transaksi/${id}`);
+                const data = await response.json();
+
+                if (response.ok) {
+                    displayDetail(data);
+                } else {
+                    document.getElementById('modalBody').innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-icon">⚠️</div>
+                            <div>Gagal memuat detail transaksi</div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('modalBody').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">⚠️</div>
+                        <div>Terjadi kesalahan</div>
+                    </div>
+                `;
+            }
+        }
+
+        function displayDetail(data) {
+            const date = new Date(data.tanggal);
+            const formattedDate = date.toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            let itemsHTML = '';
+            data.details.forEach(item => {
+                itemsHTML += `
+                    <div class="detail-item">
+                        <div class="detail-item-name">${item.nama_produk}</div>
+                        <div class="detail-item-qty">${item.jumlah}x @ Rp ${formatNumber(item.harga_satuan)}</div>
+                        <div class="detail-item-price">Rp ${formatNumber(item.total_harga)}</div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('modalBody').innerHTML = `
+                <div class="detail-row">
+                    <span class="detail-label">No. Transaksi</span>
+                    <span class="detail-value">#${data.id_transaksi.toString().padStart(6, '0')}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Tanggal & Waktu</span>
+                    <span class="detail-value">${formattedDate}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Metode Pembayaran</span>
+                    <span class="detail-value"><span class="badge badge-${data.metode_bayar}">${data.metode_bayar}</span></span>
+                </div>
+
+                <div class="detail-items">
+                    <h3>Item Pembelian</h3>
+                    ${itemsHTML}
+                </div>
+
+                <div class="detail-total">
+                    <span>TOTAL</span>
+                    <span>Rp ${formatNumber(data.total_harga)}</span>
+                </div>
+            `;
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('detailModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sign Up - SEHAT BUGAR POS</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:linear-gradient(135deg,#1e3c72 0%,#2a5298 100%);min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px}
+    .container{background:#fff;border-radius:24px;box-shadow:0 25px 80px rgba(0,0,0,.25);overflow:hidden;max-width:540px;width:100%;animation:slideUp .6s ease}
+    @keyframes slideUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+    .header{background:linear-gradient(135deg,#1e3c72 0%,#2a5298 100%);color:#fff;padding:40px;text-align:center}
+    .icon{width:80px;height:80px;background:rgba(255,255,255,.15);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto 16px}
+    .brand{font-size:30px;font-weight:700;letter-spacing:2px}
+    .body{padding:36px 40px}
+    .title{font-size:20px;color:#1e3c72;margin-bottom:18px;font-weight:700}
+    .error{background:#fef2f2;color:#dc2626;padding:12px 14px;border-radius:10px;margin-bottom:16px;border-left:4px solid #dc2626;display:flex;gap:10px;font-size:14px}
+    .form-group{margin-bottom:16px}
+    label{display:block;margin-bottom:8px;color:#334155;font-weight:600;font-size:14px}
+    input,select{width:100%;padding:12px 14px;border:2px solid #e5e7eb;border-radius:12px;font-size:15px}
+    input:focus,select:focus{outline:none;border-color:#2a5298;box-shadow:0 0 0 4px rgba(42,82,152,.1)}
+    .actions{display:flex;gap:10px;margin-top:12px}
+    .btn{flex:1;padding:14px;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;transition:.2s}
+    .btn-primary{background:linear-gradient(135deg,#1e3c72 0%,#2a5298 100%);color:#fff}
+    .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(30,60,114,.4)}
+    .btn-ghost{background:#e5e7eb;color:#334155}
+    .hint{font-size:12px;color:#64748b;margin-top:4px}
+    .admin-only{display:none}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="icon">📝</div>
+      <div class="brand">SEHAT BUGAR</div>
+      <div>Sign Up Akun Baru</div>
+    </div>
+    <div class="body">
+      <div class="title">Buat Akun</div>
+
+      {% if error %}
+      <div class="error"><span>⚠️</span><span>{{ error }}</span></div>
+      {% endif %}
+
+      <form method="POST">
+        <div class="form-group">
+          <label>Daftar sebagai</label>
+          <select name="role" id="role">
+            <option value="kasir" {{ 'selected' if (prev and prev.role=='kasir') or not prev else '' }}>Kasir</option>
+            <option value="admin" {{ 'selected' if prev and prev.role=='admin' else '' }}>Admin</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Nama Lengkap (opsional)</label>
+          <input type="text" name="full_name" placeholder="Nama lengkap" value="{{ prev.full_name if prev else '' }}">
+        </div>
+
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" name="username" required placeholder="Username unik" value="{{ prev.username if prev else '' }}">
+        </div>
+
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" required placeholder="you@example.com" value="{{ prev.email if prev else '' }}">
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" required placeholder="Minimal 6 karakter">
+        </div>
+
+        <div class="form-group admin-only" id="adminSignupCode">
+          <label>Admin Secret Code</label>
+          <input type="text" name="signup_admin_code" placeholder="Masukkan admin secret code">
+          <div class="hint">Diperlukan hanya untuk pendaftaran Admin.</div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" type="submit">Daftar</button>
+          <a class="btn btn-ghost" href="{{ url_for('login') }}">Ke Login</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const roleSel = document.getElementById('role');
+    const adminBox = document.getElementById('adminSignupCode');
+    function toggleAdminBox(){
+      adminBox.style.display = roleSel.value === 'admin' ? 'block' : 'none';
+    }
+    roleSel.addEventListener('change', toggleAdminBox);
+    toggleAdminBox();
+  </script>
+</body>
+</html>
